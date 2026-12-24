@@ -25,6 +25,7 @@ label{display:block;font-size:12px;color:#666;margin-bottom:4px}
 .sr{display:grid;grid-template-columns:44px 1fr 1fr 1fr;gap:8px;padding:8px 0;border-top:1px solid #eee;font-size:13px;text-align:right}
 .sr span:first-child{text-align:left;color:#666}
 .sr.hd{border-top:0;color:#666;font-size:12px}
+.end{font-size:12px;color:#fff;background:#ff9500;border-radius:8px;padding:4px 8px;margin:2px 0 6px;display:inline-block}
 .sr span:last-child{font-weight:700;color:#1a9b3c}
 .total .line{display:flex;justify-content:space-between;padding:4px 0;font-size:16px}
 .total .big{font-size:22px;font-weight:700;color:#4cd964;border-top:1px solid #444;margin-top:6px;padding-top:10px}
@@ -61,7 +62,7 @@ function update(){
   document.getElementById('tf').textContent=fmt(ti+tp);
   const mx=Math.max(0,...items.map(x=>Math.ceil(parseFloat(x.m)||0)));
   let h='<div class="sr hd"><span>Month</span><span>Profit</span><span>Cumulative</span><span>Cash back</span></div>',c=0;
-  for(let k=1;k<=mx;k++){let mp=0,pb=0;items.forEach(x=>{if(k===Math.ceil(parseFloat(x.m)||0))pb+=parseFloat(x.a)||0;if(k<=Math.ceil(parseFloat(x.m)||0))mp+=(parseFloat(x.a)||0)*(parseFloat(x.p)||0)/100/12;});c+=mp;h+='<div class="sr"><span>'+k+'</span><span>'+fmt(mp)+'</span><span>'+fmt(c)+'</span><span>'+fmt(mp+pb)+'</span></div>';}
+  for(let k=1;k<=mx;k++){let mp=0,pb=0,en=[];items.forEach((x,j)=>{if(k===Math.ceil(parseFloat(x.m)||0)){pb+=parseFloat(x.a)||0;en.push(x.n||('Investment '+(j+1)));}if(k<=Math.ceil(parseFloat(x.m)||0))mp+=(parseFloat(x.a)||0)*(parseFloat(x.p)||0)/100/12;});c+=mp;h+='<div class="sr"><span>'+k+'</span><span>'+fmt(mp)+'</span><span>'+fmt(c)+'</span><span>'+fmt(mp+pb)+'</span></div>'+(en.length?'<div class="end">Ends: '+en.join(', ')+'</div>':'');}
   document.getElementById('sched').innerHTML=mx?h:'<span style="color:#888">Enter months to see the schedule</span>';
   save();
 }
