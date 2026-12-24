@@ -2,39 +2,45 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Returns">
 <title>Returns</title>
 <style>
-body{font-family:-apple-system,sans-serif;margin:0;padding:16px;background:#f2f2f7}
-h1{font-size:24px}
-.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:12px}
-.row{display:flex;gap:8px;margin-bottom:8px}
-input{flex:1;min-width:0;font-size:16px;padding:10px;border:1px solid #ccc;border-radius:8px}
-label{font-size:12px;color:#666}
-.col{flex:1;display:flex;flex-direction:column}
-button{font-size:16px;padding:12px;border:0;border-radius:10px;background:#007aff;color:#fff;width:100%;margin-bottom:12px}
-button.del{background:#ff3b30;padding:8px;margin:0}
-.profit{font-weight:600;color:#1a9b3c}
-.total{font-size:20px;font-weight:700}
+*{box-sizing:border-box}
+body{font-family:-apple-system,sans-serif;margin:0;padding:16px;background:#f2f2f7;color:#111}
+h1{font-size:26px;margin:8px 0 16px}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.name{width:100%;font-size:17px;font-weight:600;padding:10px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid div{min-width:0}
+label{display:block;font-size:12px;color:#666;margin-bottom:4px}
+.grid input{width:100%;font-size:16px;padding:10px;border:1px solid #ddd;border-radius:10px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.profit{font-weight:700;color:#1a9b3c;font-size:17px}
+.del{background:none;border:0;color:#ff3b30;font-size:15px;padding:6px}
+.add{width:100%;font-size:17px;padding:14px;border:0;border-radius:12px;background:#007aff;color:#fff;margin-bottom:12px}
+.total{background:#111;color:#fff}
+.total .line{display:flex;justify-content:space-between;padding:4px 0;font-size:16px}
+.total .big{font-size:22px;font-weight:700;color:#4cd964;border-top:1px solid #444;margin-top:6px;padding-top:10px}
 </style>
 </head>
 <body>
 <h1>Investment returns</h1>
 <div id="list"></div>
-<button onclick="add()">+ Add investment</button>
+<button class="add" onclick="add()">+ Add investment</button>
 <div class="card total">
-  Total invested: <span id="ti">0.00</span><br>
-  Total profit: <span id="tp" class="profit">0.00</span><br>
-  Final amount: <span id="tf">0.00</span>
+  <div class="line"><span>Total invested</span><span id="ti">0.00</span></div>
+  <div class="line big"><span>Total profit</span><span id="tp">0.00</span></div>
+  <div class="line"><span>Final amount</span><span id="tf">0.00</span></div>
 </div>
 <script>
 let items=JSON.parse(localStorage.getItem('inv')||'[]');
-if(!items.length)items=[{n:'',a:'',p:'',m:''}];
+const blank=()=>({n:'',a:'',p:'',m:''});
+if(!items.length)items=[blank()];
 function save(){localStorage.setItem('inv',JSON.stringify(items));}
-function add(){items.push({n:'',a:'',p:'',m:''});render();}
-function del(i){items.splice(i,1);if(!items.length)items=[{n:'',a:'',p:'',m:''}];render();}
+function add(){items.push(blank());render();}
+function del(i){items.splice(i,1);if(!items.length)items=[blank()];render();}
 function set(i,k,v){items[i][k]=v;update();}
 function profit(x){return (parseFloat(x.a)||0)*(parseFloat(x.p)||0)/100*(parseFloat(x.m)||0)/12;}
 function fmt(n){return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -50,15 +56,15 @@ function update(){
 function render(){
   document.getElementById('list').innerHTML=items.map((x,i)=>`
   <div class="card">
-    <div class="row"><input placeholder="Name (e.g. Bank A)" value="${x.n}" oninput="set(${i},'n',this.value)"></div>
-    <div class="row">
-      <div class="col"><label>Amount</label><input type="number" inputmode="decimal" value="${x.a}" oninput="set(${i},'a',this.value)"></div>
-      <div class="col"><label>Yearly %</label><input type="number" inputmode="decimal" value="${x.p}" oninput="set(${i},'p',this.value)"></div>
-      <div class="col"><label>Months</label><input type="number" inputmode="decimal" value="${x.m}" oninput="set(${i},'m',this.value)"></div>
+    <input class="name" placeholder="Bank name" value="${x.n}" oninput="set(${i},'n',this.value)">
+    <div class="grid">
+      <div><label>Amount</label><input type="number" inputmode="decimal" value="${x.a}" oninput="set(${i},'a',this.value)"></div>
+      <div><label>Yearly %</label><input type="number" inputmode="decimal" value="${x.p}" oninput="set(${i},'p',this.value)"></div>
+      <div><label>Months</label><input type="number" inputmode="decimal" value="${x.m}" oninput="set(${i},'m',this.value)"></div>
     </div>
-    <div class="row" style="align-items:center;justify-content:space-between">
+    <div class="foot">
       <span id="pr${i}" class="profit"></span>
-      <button class="del" style="width:auto" onclick="del(${i})">Delete</button>
+      <button class="del" onclick="del(${i})">Delete</button>
     </div>
   </div>`).join('');
   update();
