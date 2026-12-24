@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Returns">
+<title>Returns</title>
+<style>
+body{font-family:-apple-system,sans-serif;margin:0;padding:16px;background:#f2f2f7}
+h1{font-size:24px}
+.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:12px}
+.row{display:flex;gap:8px;margin-bottom:8px}
+input{flex:1;min-width:0;font-size:16px;padding:10px;border:1px solid #ccc;border-radius:8px}
+label{font-size:12px;color:#666}
+.col{flex:1;display:flex;flex-direction:column}
+button{font-size:16px;padding:12px;border:0;border-radius:10px;background:#007aff;color:#fff;width:100%;margin-bottom:12px}
+button.del{background:#ff3b30;padding:8px;margin:0}
+.profit{font-weight:600;color:#1a9b3c}
+.total{font-size:20px;font-weight:700}
+</style>
+</head>
+<body>
+<h1>Investment returns</h1>
+<div id="list"></div>
+<button onclick="add()">+ Add investment</button>
+<div class="card total">
+  Total invested: <span id="ti">0.00</span><br>
+  Total profit: <span id="tp" class="profit">0.00</span><br>
+  Final amount: <span id="tf">0.00</span>
+</div>
+<script>
+let items=JSON.parse(localStorage.getItem('inv')||'[]');
+if(!items.length)items=[{n:'',a:'',p:'',m:''}];
+function save(){localStorage.setItem('inv',JSON.stringify(items));}
+function add(){items.push({n:'',a:'',p:'',m:''});render();}
+function del(i){items.splice(i,1);if(!items.length)items=[{n:'',a:'',p:'',m:''}];render();}
+function set(i,k,v){items[i][k]=v;update();}
+function profit(x){return (parseFloat(x.a)||0)*(parseFloat(x.p)||0)/100*(parseFloat(x.m)||0)/12;}
+function fmt(n){return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
+function update(){
+  let ti=0,tp=0;
+  items.forEach((x,i)=>{const p=profit(x);ti+=parseFloat(x.a)||0;tp+=p;
+    const e=document.getElementById('pr'+i);if(e)e.textContent='Profit: '+fmt(p);});
+  document.getElementById('ti').textContent=fmt(ti);
+  document.getElementById('tp').textContent=fmt(tp);
+  document.getElementById('tf').textContent=fmt(ti+tp);
+  save();
+}
+function render(){
+  document.getElementById('list').innerHTML=items.map((x,i)=>`
+  <div class="card">
+    <div class="row"><input placeholder="Name (e.g. Bank A)" value="${x.n}" oninput="set(${i},'n',this.value)"></div>
+    <div class="row">
+      <div class="col"><label>Amount</label><input type="number" inputmode="decimal" value="${x.a}" oninput="set(${i},'a',this.value)"></div>
+      <div class="col"><label>Yearly %</label><input type="number" inputmode="decimal" value="${x.p}" oninput="set(${i},'p',this.value)"></div>
+      <div class="col"><label>Months</label><input type="number" inputmode="decimal" value="${x.m}" oninput="set(${i},'m',this.value)"></div>
+    </div>
+    <div class="row" style="align-items:center;justify-content:space-between">
+      <span id="pr${i}" class="profit"></span>
+      <button class="del" style="width:auto" onclick="del(${i})">Delete</button>
+    </div>
+  </div>`).join('');
+  update();
+}
+render();
+</script>
+</body>
+</html>
