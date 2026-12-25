@@ -9,7 +9,7 @@
 <style>
 *{box-sizing:border-box}
 body{font-family:-apple-system,sans-serif;margin:0;padding:16px;background:#f2f2f7;color:#111}
-h1{font-size:26px;margin:8px 0 12px}
+.ttl{width:100%;font-size:26px;font-weight:700;border:0;background:none;padding:8px 0;margin:0 0 8px;color:#111;outline:none}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
 .tab{flex:none;font-size:15px;padding:8px 14px;border:0;border-radius:18px;background:#e5e5ea;color:#111}
 .tab.on{background:#007aff;color:#fff}
@@ -29,20 +29,50 @@ label{display:block;font-size:12px;color:#666;margin-bottom:4px}
 .add{width:100%;font-size:17px;padding:14px;border:0;border-radius:12px;background:#007aff;color:#fff;margin-bottom:12px}
 .total{background:#111;color:#fff}
 .sh{font-size:17px;font-weight:700;margin-bottom:8px}
-.sr{display:grid;grid-template-columns:78px repeat(3,minmax(0,1fr));gap:6px;padding:8px 0;border-top:1px solid #eee;font-size:12px;text-align:right}
+.sr{display:grid;grid-template-columns:110px repeat(2,minmax(0,1fr));gap:6px;padding:8px 0;border-top:1px solid #eee;font-size:12px;text-align:right}
 .sr span:first-child{text-align:left;color:#444;font-weight:600}
 .sr.hd{border-top:0;color:#666;font-size:11px}
 .sr.hd span:first-child{font-weight:400}
 .sr.done{background:#d9f4df;border-radius:8px}
-.sr span:last-child{font-weight:700;color:#1a9b3c}
+.sr span:last-child{font-weight:700;color:#1a9b3c;font-size:14px}
+.sr.hd span:last-child{font-weight:400;color:#666;font-size:11px}
 .end{font-size:12px;color:#fff;background:#ff9500;border-radius:8px;padding:4px 8px;margin:2px 0 6px;display:inline-block}
 .note{font-size:13px;color:#888}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 4px 0 0;vertical-align:middle;border:1px solid rgba(255,255,255,.9)}
 .total .line{display:flex;justify-content:space-between;padding:4px 0;font-size:16px}
 .total .big{font-size:22px;font-weight:700;color:#4cd964;border-top:1px solid #444;margin-top:6px;padding-top:10px}
+html{color-scheme:dark}
+body{background:#0b0b10 radial-gradient(120% 60% at 50% 0%,#1f1b30 0%,#0b0b10 62%) no-repeat;color:#f3eee1;padding:22px 16px 48px}
+.ttl{color:#f5e6b8;font-family:ui-serif,Georgia,serif;font-size:30px;font-weight:600;letter-spacing:.3px}
+.tab{background:#1a1a22;color:#bdb6a3;border:1px solid #2a2a35}
+.tab.on{background:linear-gradient(135deg,#f3d98b,#c49b36);color:#1a1405;border-color:transparent;font-weight:600}
+.tab.plus{background:none;color:#d4af37;border:1px dashed #5a4a1c}
+.pact button{color:#d4af37}
+.card{background:linear-gradient(160deg,#18181f,#121217);border:1px solid rgba(255,255,255,.07);border-radius:22px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.name,.dt,.grid input{background:#1e1e27;color:#f3eee1;border:1px solid #2c2c38;border-radius:12px}
+.name:focus,.dt:focus,.grid input:focus{outline:none;border-color:#d4af37;box-shadow:0 0 0 3px rgba(212,175,55,.15)}
+.name{font-family:ui-serif,Georgia,serif;font-size:18px}
+label{color:#8d8776;text-transform:uppercase;letter-spacing:1px;font-size:10px}
+.profit{color:#3ddc97}
+.del{color:#ff6b6b;font-size:14px}
+.add{background:linear-gradient(135deg,#f3d98b,#c49b36);color:#1a1405;font-weight:700;border-radius:16px;box-shadow:0 8px 24px rgba(196,155,54,.25)}
+.sh{font-family:ui-serif,Georgia,serif;font-size:18px;color:#f5e6b8}
+.sr{border-top:1px solid rgba(255,255,255,.07);padding:10px 6px}
+.sr span:first-child{color:#e8e1cd}
+.sr.hd{color:#8d8776}
+.sr.done{background:rgba(61,220,151,.13);border-radius:10px}
+.sr span:last-child{color:#3ddc97}
+.sr.hd span:last-child{color:#8d8776}
+.end{background:rgba(212,175,55,.15);color:#f0d27a;border:1px solid rgba(212,175,55,.4)}
+.note{color:#8d8776}
+.dot{border:0;box-shadow:0 0 0 2px rgba(0,0,0,.4)}
+.total{background:linear-gradient(145deg,#2a2210,#14110a 60%);border:1px solid rgba(212,175,55,.45);box-shadow:0 12px 36px rgba(196,155,54,.15)}
+.total .line{color:#d9d2c0}
+.total .big{font-family:ui-serif,Georgia,serif;font-size:28px;color:#f3d98b;border-top:1px solid rgba(212,175,55,.3)}
 </style>
 </head>
 <body>
-<h1>Investment returns</h1>
+<input id="ttl" class="ttl" placeholder="App title" oninput="setTitle(this.value)">
 <div id="plans" class="tabs"></div>
 <div id="pact" class="pact"></div>
 <div id="list"></div>
@@ -56,6 +86,9 @@ label{display:block;font-size:12px;color:#666;margin-bottom:4px}
 </div>
 <script>
 const blank=()=>({n:'',d:'',a:'',p:'',m:''});
+const COL=['#007aff','#ff2d55','#af52de','#ff9500','#00b8a9','#8e6e53','#5856d6','#ffcc00'];
+function dot(j){return '<i class="dot" style="background:'+COL[j%COL.length]+'"></i>';}
+function setTitle(v){localStorage.setItem('title',v);document.title=v||'Returns';}
 let plans,cur=0,items;
 (function(){
   let s=null;try{s=JSON.parse(localStorage.getItem('plans'));}catch(e){}
@@ -75,6 +108,7 @@ function renderPlans(){
   document.getElementById('plans').innerHTML=plans.map((p,i)=>'<button class="tab'+(i===cur?' on':'')+'" onclick="pick('+i+')">'+esc(p.name)+'</button>').join('')+'<button class="tab plus" onclick="newPlan()">+ New plan</button>';
   document.getElementById('pact').innerHTML='<button onclick="renamePlan()">Rename</button><button onclick="copyPlan()">Copy plan</button><button onclick="delPlan()" style="color:#ff3b30">Delete plan</button>';
   document.getElementById('pn').textContent=plans[cur].name;
+  document.getElementById('ttl').value=localStorage.getItem('title')||'Investment returns';
 }
 function add(){items.push(blank());render();}
 function del(i){items.splice(i,1);if(!items.length)items.push(blank());render();}
@@ -94,18 +128,18 @@ function sched(){
     const n=Math.ceil(mm);
     for(let k=1;k<=n;k++){
       const dt=addM(x.d,k),key=dt.getTime();
-      const e=ev[key]||(ev[key]={dt:dt,pf:0,pb:0,en:[]});
-      e.pf+=a*p/100/12*Math.min(1,mm-(k-1));
-      if(k===n){e.pb+=a;e.en.push(esc(x.n||('Investment '+(j+1))));}
+      const e=ev[key]||(ev[key]={dt:dt,pf:0,pb:0,en:[],cl:[]});
+      e.pf+=a*p/100/12*Math.min(1,mm-(k-1));if(e.cl.indexOf(j)<0)e.cl.push(j);
+      if(k===n){e.pb+=a;e.en.push(dot(j)+esc(x.n||('Investment '+(j+1))));}
     }
   });
   const keys=Object.keys(ev).map(Number).sort((u,v)=>u-v);
   let h='',c=0;
   if(keys.length){
-    h='<div class="sr hd"><span>Date</span><span>Profit</span><span>Total profit</span><span>Cash back</span></div>';
+    h='<div class="sr hd"><span>Date</span><span>Profit</span><span>Total profit</span></div>';
     keys.forEach(k=>{
       const e=ev[k];c+=e.pf;
-      h+='<div class="sr'+(e.dt<=today?' done':'')+'"><span>'+fmtD(e.dt)+'</span><span>'+fmt(e.pf)+'</span><span>'+fmt(c)+'</span><span>'+fmt(e.pf+e.pb)+'</span></div>';
+      h+='<div class="sr'+(e.dt<=today?' done':'')+'"><span>'+fmtD(e.dt)+'<br>'+e.cl.map(function(q){return dot(q);}).join('')+'</span><span>'+fmt(e.pf)+'</span><span>'+fmt(c)+'</span></div>';
       if(e.en.length)h+='<div class="end">Ends: '+e.en.join(', ')+'</div>';
     });
   }
@@ -126,7 +160,7 @@ function render(){
   renderPlans();
   document.getElementById('list').innerHTML=items.map((x,i)=>`
   <div class="card">
-    <input class="name" placeholder="Bank name" value="${esc(x.n)}" oninput="set(${i},'n',this.value)">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px">${dot(i)}<input class="name" style="margin-bottom:0" placeholder="Bank name" value="${esc(x.n)}" oninput="set(${i},'n',this.value)"></div>
     <label>Start date</label>
     <input class="dt" type="date" value="${x.d||''}" oninput="set(${i},'d',this.value)">
     <div class="grid">
