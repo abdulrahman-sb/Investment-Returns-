@@ -29,7 +29,7 @@ label{display:block;font-size:12px;color:#666;margin-bottom:4px}
 .add{width:100%;font-size:17px;padding:14px;border:0;border-radius:12px;background:#007aff;color:#fff;margin-bottom:12px}
 .total{background:#111;color:#fff}
 .sh{font-size:17px;font-weight:700;margin-bottom:8px}
-.sr{display:grid;grid-template-columns:110px repeat(2,minmax(0,1fr));gap:6px;padding:8px 0;border-top:1px solid #eee;font-size:12px;text-align:right}
+.sr{display:grid;grid-template-columns:135px repeat(2,minmax(0,1fr));gap:6px;padding:8px 0;border-top:1px solid #eee;font-size:12px;text-align:right}
 .sr span:first-child{text-align:left;color:#444;font-weight:600}
 .sr.hd{border-top:0;color:#666;font-size:11px}
 .sr.hd span:first-child{font-weight:400}
@@ -69,6 +69,9 @@ label{color:#8d8776;text-transform:uppercase;letter-spacing:1px;font-size:10px}
 .total{background:linear-gradient(145deg,#2a2210,#14110a 60%);border:1px solid rgba(212,175,55,.45);box-shadow:0 12px 36px rgba(196,155,54,.15)}
 .total .line{color:#d9d2c0}
 .total .big{font-family:ui-serif,Georgia,serif;font-size:28px;color:#f3d98b;border-top:1px solid rgba(212,175,55,.3)}
+.clr{width:38px;height:38px;padding:0;border:0;border-radius:50%;background:none;flex:none;-webkit-appearance:none;appearance:none}
+.clr::-webkit-color-swatch-wrapper{padding:0}
+.clr::-webkit-color-swatch{border:2px solid rgba(255,255,255,.35);border-radius:50%}
 </style>
 </head>
 <body>
@@ -87,7 +90,8 @@ label{color:#8d8776;text-transform:uppercase;letter-spacing:1px;font-size:10px}
 <script>
 const blank=()=>({n:'',d:'',a:'',p:'',m:''});
 const COL=['#007aff','#ff2d55','#af52de','#ff9500','#00b8a9','#8e6e53','#5856d6','#ffcc00'];
-function dot(j){return '<i class="dot" style="background:'+COL[j%COL.length]+'"></i>';}
+function dot(j){return '<i class="dot" style="background:'+((items[j]&&items[j].c)||COL[j%COL.length])+'"></i>';}
+function setC(i,v){items[i].c=v;update();}
 function setTitle(v){localStorage.setItem('title',v);document.title=v||'Returns';}
 let plans,cur=0,items;
 (function(){
@@ -139,7 +143,7 @@ function sched(){
     h='<div class="sr hd"><span>Date</span><span>Profit</span><span>Total profit</span></div>';
     keys.forEach(k=>{
       const e=ev[k];c+=e.pf;
-      h+='<div class="sr'+(e.dt<=today?' done':'')+'"><span>'+fmtD(e.dt)+'<br>'+e.cl.map(function(q){return dot(q);}).join('')+'</span><span>'+fmt(e.pf)+'</span><span>'+fmt(c)+'</span></div>';
+      h+='<div class="sr'+(e.dt<=today?' done':'')+'"><span>'+e.cl.map(function(q){return dot(q);}).join('')+fmtD(e.dt)+'</span><span>'+fmt(e.pf)+'</span><span>'+fmt(c)+'</span></div>';
       if(e.en.length)h+='<div class="end">Ends: '+e.en.join(', ')+'</div>';
     });
   }
@@ -160,7 +164,7 @@ function render(){
   renderPlans();
   document.getElementById('list').innerHTML=items.map((x,i)=>`
   <div class="card">
-    <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px">${dot(i)}<input class="name" style="margin-bottom:0" placeholder="Bank name" value="${esc(x.n)}" oninput="set(${i},'n',this.value)"></div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px"><input type="color" class="clr" value="${items[i].c||COL[i%COL.length]}" oninput="setC(${i},this.value)"><input class="name" style="margin-bottom:0" placeholder="Bank name" value="${esc(x.n)}" oninput="set(${i},'n',this.value)"></div>
     <label>Start date</label>
     <input class="dt" type="date" value="${x.d||''}" oninput="set(${i},'d',this.value)">
     <div class="grid">
