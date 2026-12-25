@@ -7,92 +7,68 @@
 <meta name="apple-mobile-web-app-title" content="Returns">
 <title>Returns</title>
 <style>
-*{box-sizing:border-box}
-body{font-family:-apple-system,sans-serif;margin:0;padding:16px;background:#f2f2f7;color:#111}
-.ttl{width:100%;font-size:26px;font-weight:700;border:0;background:none;padding:8px 0;margin:0 0 8px;color:#111;outline:none}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
-.tab{flex:none;font-size:15px;padding:8px 14px;border:0;border-radius:18px;background:#e5e5ea;color:#111}
-.tab.on{background:#007aff;color:#fff}
-.tab.plus{background:none;color:#007aff}
-.pact{display:flex;gap:18px;margin-bottom:12px}
-.pact button{background:none;border:0;color:#007aff;font-size:14px;padding:4px 0}
-.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.name{width:100%;font-size:17px;font-weight:600;padding:10px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px}
-.dt{display:block;width:100%;min-width:0;height:44px;font-size:16px;padding:8px 10px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px;background:#fff;-webkit-appearance:none;appearance:none}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.grid div{min-width:0}
-label{display:block;font-size:12px;color:#666;margin-bottom:4px}
-.grid input{width:100%;font-size:16px;padding:10px;border:1px solid #ddd;border-radius:10px}
-.foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
-.profit{font-weight:700;color:#1a9b3c;font-size:17px}
-.del{background:none;border:0;color:#ff3b30;font-size:15px;padding:6px}
-.add{width:100%;font-size:17px;padding:14px;border:0;border-radius:12px;background:#007aff;color:#fff;margin-bottom:12px}
-.total{background:#111;color:#fff}
-.sh{font-size:17px;font-weight:700;margin-bottom:8px}
-.sr{display:grid;grid-template-columns:135px repeat(2,minmax(0,1fr));gap:6px;padding:8px 0;border-top:1px solid #eee;font-size:12px;text-align:right}
-.sr span:first-child{text-align:left;color:#444;font-weight:600}
-.sr.hd{border-top:0;color:#666;font-size:11px}
-.sr.hd span:first-child{font-weight:400}
-.sr.done{background:#d9f4df;border-radius:8px}
-.sr span:last-child{font-weight:700;color:#1a9b3c;font-size:14px}
-.sr.hd span:last-child{font-weight:400;color:#666;font-size:11px}
-.end{font-size:12px;color:#fff;background:#ff9500;border-radius:8px;padding:4px 8px;margin:2px 0 6px;display:inline-block}
-.note{font-size:13px;color:#888}
-.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 4px 0 0;vertical-align:middle;border:1px solid rgba(255,255,255,.9)}
-.total .line{display:flex;justify-content:space-between;padding:4px 0;font-size:16px}
-.total .big{font-size:22px;font-weight:700;color:#4cd964;border-top:1px solid #444;margin-top:6px;padding-top:10px}
-html{color-scheme:dark}
-body{background:#0b0b10 radial-gradient(120% 60% at 50% 0%,#1f1b30 0%,#0b0b10 62%) no-repeat;color:#f3eee1;padding:22px 16px 48px}
-.ttl{color:#f5e6b8;font-family:ui-serif,Georgia,serif;font-size:30px;font-weight:600;letter-spacing:.3px}
-.tab{background:#1a1a22;color:#bdb6a3;border:1px solid #2a2a35}
-.tab.on{background:linear-gradient(135deg,#f3d98b,#c49b36);color:#1a1405;border-color:transparent;font-weight:600}
-.tab.plus{background:none;color:#d4af37;border:1px dashed #5a4a1c}
-.pact button{color:#d4af37}
-.card{background:linear-gradient(160deg,#18181f,#121217);border:1px solid rgba(255,255,255,.07);border-radius:22px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-.name,.dt,.grid input{background:#1e1e27;color:#f3eee1;border:1px solid #2c2c38;border-radius:12px}
-.name:focus,.dt:focus,.grid input:focus{outline:none;border-color:#d4af37;box-shadow:0 0 0 3px rgba(212,175,55,.15)}
-.name{font-family:ui-serif,Georgia,serif;font-size:18px}
-label{color:#8d8776;text-transform:uppercase;letter-spacing:1px;font-size:10px}
-.profit{color:#3ddc97}
-.del{color:#ff6b6b;font-size:14px}
-.add{background:linear-gradient(135deg,#f3d98b,#c49b36);color:#1a1405;font-weight:700;border-radius:16px;box-shadow:0 8px 24px rgba(196,155,54,.25)}
-.sh{font-family:ui-serif,Georgia,serif;font-size:18px;color:#f5e6b8}
-.sr{border-top:1px solid rgba(255,255,255,.07);padding:10px 6px}
-.sr span:first-child{color:#e8e1cd}
-.sr.hd{color:#8d8776}
-.sr.done{background:rgba(61,220,151,.13);border-radius:10px}
-.sr span:last-child{color:#3ddc97}
-.sr.hd span:last-child{color:#8d8776}
-.end{background:rgba(212,175,55,.15);color:#f0d27a;border:1px solid rgba(212,175,55,.4)}
-.note{color:#8d8776}
-.dot{border:0;box-shadow:0 0 0 2px rgba(0,0,0,.4)}
-.total{background:linear-gradient(145deg,#2a2210,#14110a 60%);border:1px solid rgba(212,175,55,.45);box-shadow:0 12px 36px rgba(196,155,54,.15)}
-.total .line{color:#d9d2c0}
-.total .big{font-family:ui-serif,Georgia,serif;font-size:28px;color:#f3d98b;border-top:1px solid rgba(212,175,55,.3)}
-.clr{width:38px;height:38px;padding:0;border:0;border-radius:50%;background:none;flex:none;-webkit-appearance:none;appearance:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:20px 16px 56px;background:#f5f2ea;color:#1c1b17;font-family:-apple-system,'SF Pro Text',sans-serif}
+.ttl{width:100%;border:0;background:none;font:600 28px ui-serif,Georgia,serif;color:#1c1b17;padding:6px 0;outline:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.tab{flex:none;border:1px solid #d9d3c3;background:#fff;color:#5b5648;font-size:14px;padding:7px 14px;border-radius:999px}
+.tab.on{background:#0f2a22;color:#f3e7c3;border-color:#0f2a22}
+.tab.plus{background:none;border-style:dashed;color:#0f2a22}
+.pact{display:flex;gap:16px;margin:0 0 14px}
+.pact button{background:none;border:0;font-size:13px;color:#8a8470;padding:2px 0}
+.hero{background:linear-gradient(150deg,#14382d,#0b1f19);color:#f3e7c3;border-radius:26px;padding:22px 20px;margin-bottom:16px;box-shadow:0 18px 40px rgba(15,42,34,.28)}
+.hero small{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;opacity:.65}
+.hero .big{font:600 40px ui-serif,Georgia,serif;color:#7be0ad;margin:6px 0 16px}
+.hero .row{display:flex;justify-content:space-between;border-top:1px solid rgba(243,231,195,.18);padding-top:12px}
+.hero .row b{display:block;font-size:17px;font-weight:600;margin-top:3px}
+.card{background:#fff;border-radius:20px;padding:14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(60,50,20,.07);border-left:5px solid var(--c)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.clr{width:24px;height:24px;border-radius:50%;border:0;padding:0;background:none;flex:none;-webkit-appearance:none;appearance:none}
 .clr::-webkit-color-swatch-wrapper{padding:0}
-.clr::-webkit-color-swatch{border:2px solid rgba(255,255,255,.35);border-radius:50%}
+.clr::-webkit-color-swatch{border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #d9d3c3}
+.name{flex:1;min-width:0;border:0;background:none;font:600 18px ui-serif,Georgia,serif;color:#1c1b17;outline:none;padding:4px 0}
+.x{border:0;background:none;color:#b9b2a0;font-size:24px;line-height:1;padding:0 4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f{min-width:0}
+.f label{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#9a937d;margin-bottom:4px}
+.f input{display:block;width:100%;min-width:0;height:42px;font-size:16px;padding:0 10px;border:1px solid #e6e0d0;border-radius:12px;background:#faf8f2;color:#1c1b17;-webkit-appearance:none;appearance:none;text-align:left}
+.f input:focus{outline:none;border-color:#14382d;background:#fff}
+.pf{margin-top:10px;font-size:14px;color:#1f8a5b;font-weight:600}
+.add{width:100%;height:50px;border:1.5px dashed #b9b2a0;background:none;border-radius:16px;font-size:16px;color:#14382d;margin:4px 0 6px}
+.sec{font:600 19px ui-serif,Georgia,serif;margin:20px 2px 10px}
+.tl{background:#fff;border-radius:20px;padding:6px 10px;box-shadow:0 2px 10px rgba(60,50,20,.07)}
+.sr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;padding:11px 8px;border-bottom:1px solid #f0ecdf;font-size:13px}
+.sr.hd{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#9a937d;padding:10px 8px 6px}
+.sr .d{display:flex;align-items:center;font-weight:600}
+.sr .p{text-align:right;color:#5b5648}
+.sr .t{text-align:right;font-weight:700;color:#1f8a5b}
+.sr.done{background:#e3f4ea;border-radius:12px;border-bottom-color:transparent}
+.dg{display:inline-flex;gap:3px;margin-right:7px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+.endr{padding:2px 8px 10px;font-size:12px;color:#7a5d12;border-bottom:1px solid #f0ecdf}
+.endr .dot{margin:0 4px 0 6px}
+.note{font-size:13px;color:#9a937d;padding:10px 8px}
 </style>
 </head>
 <body>
 <input id="ttl" class="ttl" placeholder="App title" oninput="setTitle(this.value)">
 <div id="plans" class="tabs"></div>
 <div id="pact" class="pact"></div>
+<div class="hero">
+  <small>Total profit &middot; <span id="pn"></span></small>
+  <div class="big" id="tp">0.00</div>
+  <div class="row">
+    <div><small>Invested</small><b id="ti">0.00</b></div>
+    <div style="text-align:right"><small>Final amount</small><b id="tf">0.00</b></div>
+  </div>
+</div>
 <div id="list"></div>
 <button class="add" onclick="add()">+ Add investment</button>
-<div class="card"><div class="sh">Return schedule</div><div id="sched"></div></div>
-<div class="card total">
-  <div class="sh">Totals: <span id="pn"></span></div>
-  <div class="line"><span>Total invested</span><span id="ti">0.00</span></div>
-  <div class="line big"><span>Total profit</span><span id="tp">0.00</span></div>
-  <div class="line"><span>Final amount</span><span id="tf">0.00</span></div>
-</div>
+<div class="sec">Return schedule</div>
+<div class="tl" id="sched"></div>
 <script>
-const blank=()=>({n:'',d:'',a:'',p:'',m:''});
-const COL=['#007aff','#ff2d55','#af52de','#ff9500','#00b8a9','#8e6e53','#5856d6','#ffcc00'];
-function dot(j){return '<i class="dot" style="background:'+((items[j]&&items[j].c)||COL[j%COL.length])+'"></i>';}
-function setC(i,v){items[i].c=v;update();}
-function setTitle(v){localStorage.setItem('title',v);document.title=v||'Returns';}
+const blank=()=>({n:'',d:'',a:'',p:'',m:'',c:''});
+const COL=['#2f80ed','#e5484d','#8e4ec6','#f5a524','#12a594','#8b6b4a','#3e63dd','#d4a017'];
 let plans,cur=0,items;
 (function(){
   let s=null;try{s=JSON.parse(localStorage.getItem('plans'));}catch(e){}
@@ -101,6 +77,10 @@ let plans,cur=0,items;
   plans.forEach(p=>{if(!p.items.length)p.items=[blank()];});
   items=plans[cur].items;
 })();
+function col(j){return (items[j]&&items[j].c)||COL[j%COL.length];}
+function dot(j){return '<i class="dot" style="background:'+col(j)+'"></i>';}
+function setC(i,v){items[i].c=v;const c=document.querySelectorAll('#list .card')[i];if(c)c.style.setProperty('--c',v);update();}
+function setTitle(v){localStorage.setItem('title',v);document.title=v||'Returns';}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
 function save(){localStorage.setItem('plans',JSON.stringify({plans:plans,cur:cur}));}
 function pick(i){cur=i;items=plans[i].items;render();}
@@ -110,7 +90,7 @@ function renamePlan(){const n=prompt('Plan name',plans[cur].name);if(n){plans[cu
 function delPlan(){if(plans.length<2){alert('You need at least one plan.');return;}if(!confirm('Delete '+plans[cur].name+'?'))return;plans.splice(cur,1);pick(Math.max(0,cur-1));}
 function renderPlans(){
   document.getElementById('plans').innerHTML=plans.map((p,i)=>'<button class="tab'+(i===cur?' on':'')+'" onclick="pick('+i+')">'+esc(p.name)+'</button>').join('')+'<button class="tab plus" onclick="newPlan()">+ New plan</button>';
-  document.getElementById('pact').innerHTML='<button onclick="renamePlan()">Rename</button><button onclick="copyPlan()">Copy plan</button><button onclick="delPlan()" style="color:#ff3b30">Delete plan</button>';
+  document.getElementById('pact').innerHTML='<button onclick="renamePlan()">Rename</button><button onclick="copyPlan()">Copy plan</button><button onclick="delPlan()" style="color:#d9534f">Delete plan</button>';
   document.getElementById('pn').textContent=plans[cur].name;
   document.getElementById('ttl').value=localStorage.getItem('title')||'Investment returns';
 }
@@ -132,23 +112,24 @@ function sched(){
     const n=Math.ceil(mm);
     for(let k=1;k<=n;k++){
       const dt=addM(x.d,k),key=dt.getTime();
-      const e=ev[key]||(ev[key]={dt:dt,pf:0,pb:0,en:[],cl:[]});
-      e.pf+=a*p/100/12*Math.min(1,mm-(k-1));if(e.cl.indexOf(j)<0)e.cl.push(j);
-      if(k===n){e.pb+=a;e.en.push(dot(j)+esc(x.n||('Investment '+(j+1))));}
+      const e=ev[key]||(ev[key]={dt:dt,pf:0,en:[],cl:[]});
+      e.pf+=a*p/100/12*Math.min(1,mm-(k-1));
+      if(e.cl.indexOf(j)<0)e.cl.push(j);
+      if(k===n)e.en.push(dot(j)+esc(x.n||('Investment '+(j+1))));
     }
   });
   const keys=Object.keys(ev).map(Number).sort((u,v)=>u-v);
   let h='',c=0;
   if(keys.length){
-    h='<div class="sr hd"><span>Date</span><span>Profit</span><span>Total profit</span></div>';
+    h='<div class="sr hd"><span>Date</span><span style="text-align:right">Profit</span><span style="text-align:right">Total profit</span></div>';
     keys.forEach(k=>{
       const e=ev[k];c+=e.pf;
-      h+='<div class="sr'+(e.dt<=today?' done':'')+'"><span>'+e.cl.map(function(q){return dot(q);}).join('')+fmtD(e.dt)+'</span><span>'+fmt(e.pf)+'</span><span>'+fmt(c)+'</span></div>';
-      if(e.en.length)h+='<div class="end">Ends: '+e.en.join(', ')+'</div>';
+      h+='<div class="sr'+(e.dt<=today?' done':'')+'"><span class="d"><span class="dg">'+e.cl.map(q=>dot(q)).join('')+'</span>'+fmtD(e.dt)+'</span><span class="p">'+fmt(e.pf)+'</span><span class="t">'+fmt(c)+'</span></div>';
+      if(e.en.length)h+='<div class="endr">Ends:'+e.en.join(' ')+'</div>';
     });
   }
   if(skipped)h+='<div class="note">Add a start date to '+skipped+' investment'+(skipped>1?'s':'')+' to see '+(skipped>1?'them':'it')+' here.</div>';
-  document.getElementById('sched').innerHTML=h||'<span class="note">Enter a start date and months to see the schedule</span>';
+  document.getElementById('sched').innerHTML=h||'<div class="note">Enter a start date and months to see the schedule</div>';
 }
 function update(){
   let ti=0,tp=0;
@@ -163,19 +144,19 @@ function update(){
 function render(){
   renderPlans();
   document.getElementById('list').innerHTML=items.map((x,i)=>`
-  <div class="card">
-    <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px"><input type="color" class="clr" value="${items[i].c||COL[i%COL.length]}" oninput="setC(${i},this.value)"><input class="name" style="margin-bottom:0" placeholder="Bank name" value="${esc(x.n)}" oninput="set(${i},'n',this.value)"></div>
-    <label>Start date</label>
-    <input class="dt" type="date" value="${x.d||''}" oninput="set(${i},'d',this.value)">
+  <div class="card" style="--c:${col(i)}">
+    <div class="top">
+      <input type="color" class="clr" value="${col(i)}" oninput="setC(${i},this.value)">
+      <input class="name" placeholder="Bank name" value="${esc(x.n)}" oninput="set(${i},'n',this.value)">
+      <button class="x" onclick="del(${i})">&times;</button>
+    </div>
     <div class="grid">
-      <div><label>Amount</label><input type="text" inputmode="decimal" value="${fmtIn(x.a)}" oninput="amt(${i},this)"></div>
-      <div><label>Yearly %</label><input type="number" inputmode="decimal" value="${x.p}" oninput="set(${i},'p',this.value)"></div>
-      <div><label>Months</label><input type="number" inputmode="decimal" value="${x.m}" oninput="set(${i},'m',this.value)"></div>
+      <div class="f"><label>Start date</label><input type="date" value="${x.d||''}" oninput="set(${i},'d',this.value)"></div>
+      <div class="f"><label>Amount</label><input type="text" inputmode="decimal" value="${fmtIn(x.a)}" oninput="amt(${i},this)"></div>
+      <div class="f"><label>Yearly %</label><input type="number" inputmode="decimal" value="${x.p}" oninput="set(${i},'p',this.value)"></div>
+      <div class="f"><label>Months</label><input type="number" inputmode="decimal" value="${x.m}" oninput="set(${i},'m',this.value)"></div>
     </div>
-    <div class="foot">
-      <span id="pr${i}" class="profit"></span>
-      <button class="del" onclick="del(${i})">Delete</button>
-    </div>
+    <div class="pf" id="pr${i}"></div>
   </div>`).join('');
   update();
 }
