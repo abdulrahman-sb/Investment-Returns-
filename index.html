@@ -16,12 +16,22 @@ body{margin:0;padding:20px 16px 56px;background:#f5f2ea;color:#1c1b17;font-famil
 .tab.plus{background:none;border-style:dashed;color:#0f2a22}
 .pact{display:flex;gap:16px;margin:0 0 14px}
 .pact button{background:none;border:0;font-size:13px;color:#8a8470;padding:2px 0}
-.hero{background:linear-gradient(150deg,#14382d,#0b1f19);color:#f3e7c3;border-radius:26px;padding:22px 20px;margin-bottom:16px;box-shadow:0 18px 40px rgba(15,42,34,.28)}
+.hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:8px;background:linear-gradient(150deg,#14382d,#0b1f19);color:#f3e7c3;border-radius:26px;padding:22px 16px 22px 20px;margin-bottom:16px;box-shadow:0 18px 40px rgba(15,42,34,.28)}
+.hero::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.09),transparent);transform:skewX(-20deg);animation:sheen 7s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%,55%{left:-60%}100%{left:140%}}
+.hl{flex:1;min-width:0}
 .hero small{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;opacity:.65}
-.hero .big{font:600 40px ui-serif,Georgia,serif;color:#7be0ad;margin:6px 0 16px}
-.hero .row{display:flex;justify-content:space-between;border-top:1px solid rgba(243,231,195,.18);padding-top:12px}
-.hero .row b{display:block;font-size:17px;font-weight:600;margin-top:3px}
-.card{background:#fff;border-radius:20px;padding:14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(60,50,20,.07);border-left:5px solid var(--c)}
+.hero .big{font:600 36px ui-serif,Georgia,serif;color:#7be0ad;margin:6px 0 16px;transform-origin:left center}
+.big.bump{animation:bump .35s ease-out}
+@keyframes bump{40%{transform:scale(1.07)}}
+.hero .row{display:flex;justify-content:space-between;gap:10px;border-top:1px solid rgba(243,231,195,.18);padding-top:12px}
+.hero .row b{display:block;font-size:16px;font-weight:600;margin-top:3px}
+.jw{flex:none;text-align:center}
+#jar{width:96px;height:96px;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.rc{font-size:11px;letter-spacing:.6px;color:#f3e7c3;opacity:.8;margin-top:2px}
+.card{background:#fff;border-radius:20px;padding:14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(60,50,20,.07);border-left:5px solid var(--c);animation:rise .45s ease-out both}
+.tl{animation:rise .45s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .clr{width:24px;height:24px;border-radius:50%;border:0;padding:0;background:none;flex:none;-webkit-appearance:none;appearance:none}
 .clr::-webkit-color-swatch-wrapper{padding:0}
@@ -51,6 +61,7 @@ body{margin:0;padding:20px 16px 56px;background:#f5f2ea;color:#1c1b17;font-famil
 .endr{padding:2px 8px 10px;font-size:12px;color:#7a5d12;border-bottom:1px solid #f0ecdf}
 .endr .dot{margin:0 4px 0 6px}
 .note{font-size:13px;color:#9a937d;padding:10px 8px}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -58,12 +69,15 @@ body{margin:0;padding:20px 16px 56px;background:#f5f2ea;color:#1c1b17;font-famil
 <div id="plans" class="tabs"></div>
 <div id="pact" class="pact"></div>
 <div class="hero">
-  <small>Total profit &middot; <span id="pn"></span></small>
-  <div class="big" id="tp">0.00</div>
-  <div class="row">
-    <div><small>Invested</small><b id="ti">0.00</b></div>
-    <div style="text-align:right"><small>Final amount</small><b id="tf">0.00</b></div>
+  <div class="hl">
+    <small>Total profit &middot; <span id="pn"></span></small>
+    <div class="big" id="tp">0.00</div>
+    <div class="row">
+      <div><small>Invested</small><b id="ti">0.00</b></div>
+      <div style="text-align:right"><small>Final amount</small><b id="tf">0.00</b></div>
+    </div>
   </div>
+  <div class="jw"><canvas id="jar" width="64" height="64"></canvas><div class="rc" id="rc">Received 0%</div></div>
 </div>
 <div id="list"></div>
 <button class="add" onclick="add()">+ Add investment</button>
@@ -80,6 +94,72 @@ let plans,cur=0,items;
   plans.forEach(p=>{if(!p.items.length)p.items=[blank()];});
   items=plans[cur].items;
 })();
+
+/* ---------- pixel coin jar ---------- */
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv=document.getElementById('jar'),cx=cv.getContext('2d');
+const CAP=25,FLOOR=58;
+const SPR=['..GG..','.GYYG.','GYYLYG','GYYYYG','.GYYG.','..GG..'];
+const PAL={G:'#b8860b',Y:'#f5c542',L:'#fff3b0'};
+let fill=0,shown=0,pending=0,coins=[],sparks=[],acc=0,amb=0,last=0;
+function slot(s){const r=Math.floor(s/5),c=s%5;return {x:15+c*6+(r%2?3:0),y:FLOOR-(r+1)*6};}
+function coin(x,y){for(let r=0;r<6;r++)for(let c=0;c<6;c++){const k=SPR[r][c];if(k!=='.'){cx.fillStyle=PAL[k];cx.fillRect(Math.round(x)+c,Math.round(y)+r,1,1);}}}
+function px(x,y,w,h,c){cx.fillStyle=c;cx.fillRect(x,y,w,h);}
+function draw(){
+  cx.clearRect(0,0,64,64);
+  px(14,20,36,38,'rgba(255,255,255,.07)');
+  for(let i=0;i<shown;i++){const s=slot(i);coin(s.x,s.y);}
+  coins.forEach(c=>coin(c.x,c.y));
+  const g='rgba(214,236,226,.85)';
+  px(10,18,44,2,g);px(12,20,2,38,g);px(50,20,2,38,g);px(12,58,40,2,g);
+  px(16,24,1,18,'rgba(255,255,255,.4)');px(16,45,1,3,'rgba(255,255,255,.4)');
+  sparks.forEach(s=>{const r=1+Math.floor(s.t*10),c='rgba(255,243,176,'+(1-s.t/.3).toFixed(2)+')';px(s.x-r,s.y,1,1,c);px(s.x+r,s.y,1,1,c);px(s.x,s.y-r,1,1,c);px(s.x,s.y+r,1,1,c);});
+}
+function bump(){const b=document.getElementById('tp');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');}
+function spawn(land){
+  const sx=22+Math.random()*16;let idx=shown+pending,ty,tx;
+  if(land){const s=slot(idx);tx=s.x;ty=s.y;pending++;}
+  else if(shown>=CAP){tx=sx;ty=22;}
+  else{const s=slot(shown);tx=s.x;ty=s.y;}
+  coins.push({sx:sx,x:sx,y:-6,vy:0,tx:tx,ty:ty,land:land});
+}
+function frame(t){
+  requestAnimationFrame(frame);
+  if(document.hidden){last=t;return;}
+  const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  const target=Math.round(fill*CAP);
+  if(shown>target)shown=target;
+  acc+=dt;amb+=dt;
+  if(shown+pending<target){if(acc>.22){acc=0;spawn(true);}}
+  else if(amb>2.2){amb=0;spawn(false);}
+  for(let i=coins.length-1;i>=0;i--){
+    const c=coins[i];c.vy+=320*dt;c.y+=c.vy*dt;
+    c.x=c.sx+(c.tx-c.sx)*Math.min(1,Math.max(0,(c.y+6)/(c.ty+6)));
+    if(c.y>=c.ty){
+      coins.splice(i,1);
+      if(c.land){pending=Math.max(0,pending-1);if(shown<target)shown++;bump();}
+      sparks.push({x:Math.round(c.tx)+3,y:Math.round(c.ty)+2,t:0});
+    }
+  }
+  for(let i=sparks.length-1;i>=0;i--){sparks[i].t+=dt;if(sparks[i].t>.3)sparks.splice(i,1);}
+  draw();
+}
+function setFill(f){
+  fill=Math.max(0,Math.min(1,f||0));
+  document.getElementById('rc').textContent='Received '+Math.round(fill*100)+'%';
+  if(RM){shown=Math.round(fill*CAP);draw();}
+}
+cv.onclick=function(){if(!RM)spawn(false);};
+if(RM)draw();else requestAnimationFrame(frame);
+let shownTp=0,tw=null;
+function tween(v){
+  const el=document.getElementById('tp');
+  if(RM){shownTp=v;el.textContent=fmt(v);return;}
+  const from=shownTp,t0=performance.now();cancelAnimationFrame(tw);
+  (function s(t){const k=Math.min(1,(t-t0)/600),e=1-Math.pow(1-k,3);shownTp=from+(v-from)*e;el.textContent=fmt(shownTp);if(k<1)tw=requestAnimationFrame(s);})(t0);
+}
+/* ------------------------------------ */
+
 function col(j){return (items[j]&&items[j].c)||COL[j%COL.length];}
 function dot(j){return '<i class="dot" style="background:'+col(j)+'"></i>';}
 function setC(i,v){items[i].c=v;const c=document.querySelectorAll('#list .card')[i];if(c)c.style.setProperty('--c',v);update();}
@@ -122,24 +202,25 @@ function sched(){
     }
   });
   const keys=Object.keys(ev).map(Number).sort((u,v)=>u-v);
-  let h='',c=0;
+  let h='',c=0,rec=0,tot=0;
   if(keys.length){
     h='<div class="sr hd"><span>Date</span><span style="text-align:right">Profit</span><span style="text-align:right">Total profit</span></div>';
     keys.forEach(k=>{
-      const e=ev[k];c+=e.pf;
+      const e=ev[k];c+=e.pf;tot+=e.pf;if(e.dt<=today)rec+=e.pf;
       h+='<div class="sr'+(e.dt<=today?' done':'')+'"><span class="d"><span class="dg">'+e.cl.map(q=>dot(q)).join('')+'</span>'+fmtD(e.dt)+'</span><span class="p">'+fmt(e.pf)+'</span><span class="t">'+fmt(c)+'</span></div>';
       if(e.en.length)h+='<div class="endr">Ends:'+e.en.join(' ')+'</div>';
     });
   }
   if(skipped)h+='<div class="note">Add a start date to '+skipped+' investment'+(skipped>1?'s':'')+' to see '+(skipped>1?'them':'it')+' here.</div>';
   document.getElementById('sched').innerHTML=h||'<div class="note">Enter a start date and months to see the schedule</div>';
+  setFill(tot>0?rec/tot:0);
 }
 function update(){
   let ti=0,tp=0;
   items.forEach((x,i)=>{const p=profit(x);ti+=parseFloat(x.a)||0;tp+=p;
     const e=document.getElementById('pr'+i);if(e)e.textContent='Profit: '+fmt(p);});
   document.getElementById('ti').textContent=fmt(ti);
-  document.getElementById('tp').textContent=fmt(tp);
+  tween(tp);
   document.getElementById('tf').textContent=fmt(ti+tp);
   sched();
   save();
