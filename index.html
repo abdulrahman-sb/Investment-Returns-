@@ -9,9 +9,16 @@
 <style>
 *{box-sizing:border-box}
 body{font-family:-apple-system,sans-serif;margin:0;padding:16px;background:#f2f2f7;color:#111}
-h1{font-size:26px;margin:8px 0 16px}
+h1{font-size:26px;margin:8px 0 12px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.tab{flex:none;font-size:15px;padding:8px 14px;border:0;border-radius:18px;background:#e5e5ea;color:#111}
+.tab.on{background:#007aff;color:#fff}
+.tab.plus{background:none;color:#007aff}
+.pact{display:flex;gap:18px;margin-bottom:12px}
+.pact button{background:none;border:0;color:#007aff;font-size:14px;padding:4px 0}
 .card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .name{width:100%;font-size:17px;font-weight:600;padding:10px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px}
+.dt{display:block;width:100%;min-width:0;height:44px;font-size:16px;padding:8px 10px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px;background:#fff;-webkit-appearance:none;appearance:none}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .grid div{min-width:0}
 label{display:block;font-size:12px;color:#666;margin-bottom:4px}
@@ -22,37 +29,89 @@ label{display:block;font-size:12px;color:#666;margin-bottom:4px}
 .add{width:100%;font-size:17px;padding:14px;border:0;border-radius:12px;background:#007aff;color:#fff;margin-bottom:12px}
 .total{background:#111;color:#fff}
 .sh{font-size:17px;font-weight:700;margin-bottom:8px}
-.sr{display:grid;grid-template-columns:44px 1fr 1fr 1fr;gap:8px;padding:8px 0;border-top:1px solid #eee;font-size:13px;text-align:right}
-.sr span:first-child{text-align:left;color:#666}
-.sr.hd{border-top:0;color:#666;font-size:12px}
-.end{font-size:12px;color:#fff;background:#ff9500;border-radius:8px;padding:4px 8px;margin:2px 0 6px;display:inline-block}
+.sr{display:grid;grid-template-columns:78px repeat(3,minmax(0,1fr));gap:6px;padding:8px 0;border-top:1px solid #eee;font-size:12px;text-align:right}
+.sr span:first-child{text-align:left;color:#444;font-weight:600}
+.sr.hd{border-top:0;color:#666;font-size:11px}
+.sr.hd span:first-child{font-weight:400}
+.sr.done{background:#d9f4df;border-radius:8px}
 .sr span:last-child{font-weight:700;color:#1a9b3c}
+.end{font-size:12px;color:#fff;background:#ff9500;border-radius:8px;padding:4px 8px;margin:2px 0 6px;display:inline-block}
+.note{font-size:13px;color:#888}
 .total .line{display:flex;justify-content:space-between;padding:4px 0;font-size:16px}
 .total .big{font-size:22px;font-weight:700;color:#4cd964;border-top:1px solid #444;margin-top:6px;padding-top:10px}
 </style>
 </head>
 <body>
 <h1>Investment returns</h1>
+<div id="plans" class="tabs"></div>
+<div id="pact" class="pact"></div>
 <div id="list"></div>
 <button class="add" onclick="add()">+ Add investment</button>
-<div class="card"><div class="sh">Monthly profit schedule</div><div id="sched"></div></div>
+<div class="card"><div class="sh">Return schedule</div><div id="sched"></div></div>
 <div class="card total">
+  <div class="sh">Totals: <span id="pn"></span></div>
   <div class="line"><span>Total invested</span><span id="ti">0.00</span></div>
   <div class="line big"><span>Total profit</span><span id="tp">0.00</span></div>
   <div class="line"><span>Final amount</span><span id="tf">0.00</span></div>
 </div>
 <script>
-let items=JSON.parse(localStorage.getItem('inv')||'[]');
-const blank=()=>({n:'',a:'',p:'',m:''});
-if(!items.length)items=[blank()];
-function save(){localStorage.setItem('inv',JSON.stringify(items));}
+const blank=()=>({n:'',d:'',a:'',p:'',m:''});
+let plans,cur=0,items;
+(function(){
+  let s=null;try{s=JSON.parse(localStorage.getItem('plans'));}catch(e){}
+  if(s&&s.plans&&s.plans.length){plans=s.plans;cur=Math.min(s.cur||0,plans.length-1);}
+  else{let old=[];try{old=JSON.parse(localStorage.getItem('inv')||'[]');}catch(e){}plans=[{name:'Plan A',items:old}];}
+  plans.forEach(p=>{if(!p.items.length)p.items=[blank()];});
+  items=plans[cur].items;
+})();
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function save(){localStorage.setItem('plans',JSON.stringify({plans:plans,cur:cur}));}
+function pick(i){cur=i;items=plans[i].items;render();}
+function newPlan(){const n=prompt('Plan name','Plan '+String.fromCharCode(65+plans.length));if(n===null)return;plans.push({name:n||'Plan',items:[blank()]});pick(plans.length-1);}
+function copyPlan(){const n=prompt('Name for the copy',plans[cur].name+' copy');if(n===null)return;plans.push({name:n||'Copy',items:JSON.parse(JSON.stringify(items))});pick(plans.length-1);}
+function renamePlan(){const n=prompt('Plan name',plans[cur].name);if(n){plans[cur].name=n;}render();}
+function delPlan(){if(plans.length<2){alert('You need at least one plan.');return;}if(!confirm('Delete '+plans[cur].name+'?'))return;plans.splice(cur,1);pick(Math.max(0,cur-1));}
+function renderPlans(){
+  document.getElementById('plans').innerHTML=plans.map((p,i)=>'<button class="tab'+(i===cur?' on':'')+'" onclick="pick('+i+')">'+esc(p.name)+'</button>').join('')+'<button class="tab plus" onclick="newPlan()">+ New plan</button>';
+  document.getElementById('pact').innerHTML='<button onclick="renamePlan()">Rename</button><button onclick="copyPlan()">Copy plan</button><button onclick="delPlan()" style="color:#ff3b30">Delete plan</button>';
+  document.getElementById('pn').textContent=plans[cur].name;
+}
 function add(){items.push(blank());render();}
-function del(i){items.splice(i,1);if(!items.length)items=[blank()];render();}
+function del(i){items.splice(i,1);if(!items.length)items.push(blank());render();}
 function set(i,k,v){items[i][k]=v;update();}
 function fmtIn(v){if(v===''||v==null)return '';const s=String(v).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');return s.slice(0,2).join('.');}
 function amt(i,el){let r=el.value.replace(/[^0-9.]/g,'');const d=r.indexOf('.');if(d>=0)r=r.slice(0,d+1)+r.slice(d+1).replace(/\./g,'');items[i].a=r;el.value=fmtIn(r);update();}
 function profit(x){return (parseFloat(x.a)||0)*(parseFloat(x.p)||0)/100*(parseFloat(x.m)||0)/12;}
 function fmt(n){return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
+function addM(s,k){const q=s.split('-').map(Number);const y=q[0],m=q[1],d=q[2];const t=new Date(y,m-1+k,d);if(t.getDate()!==d)return new Date(y,m+k,0);return t;}
+function fmtD(dt){return dt.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});}
+function sched(){
+  const ev={};let skipped=0;const today=new Date();today.setHours(23,59,59,999);
+  items.forEach((x,j)=>{
+    const mm=parseFloat(x.m)||0,a=parseFloat(x.a)||0,p=parseFloat(x.p)||0;
+    if(mm<=0)return;
+    if(!x.d){skipped++;return;}
+    const n=Math.ceil(mm);
+    for(let k=1;k<=n;k++){
+      const dt=addM(x.d,k),key=dt.getTime();
+      const e=ev[key]||(ev[key]={dt:dt,pf:0,pb:0,en:[]});
+      e.pf+=a*p/100/12*Math.min(1,mm-(k-1));
+      if(k===n){e.pb+=a;e.en.push(esc(x.n||('Investment '+(j+1))));}
+    }
+  });
+  const keys=Object.keys(ev).map(Number).sort((u,v)=>u-v);
+  let h='',c=0;
+  if(keys.length){
+    h='<div class="sr hd"><span>Date</span><span>Profit</span><span>Total profit</span><span>Cash back</span></div>';
+    keys.forEach(k=>{
+      const e=ev[k];c+=e.pf;
+      h+='<div class="sr'+(e.dt<=today?' done':'')+'"><span>'+fmtD(e.dt)+'</span><span>'+fmt(e.pf)+'</span><span>'+fmt(c)+'</span><span>'+fmt(e.pf+e.pb)+'</span></div>';
+      if(e.en.length)h+='<div class="end">Ends: '+e.en.join(', ')+'</div>';
+    });
+  }
+  if(skipped)h+='<div class="note">Add a start date to '+skipped+' investment'+(skipped>1?'s':'')+' to see '+(skipped>1?'them':'it')+' here.</div>';
+  document.getElementById('sched').innerHTML=h||'<span class="note">Enter a start date and months to see the schedule</span>';
+}
 function update(){
   let ti=0,tp=0;
   items.forEach((x,i)=>{const p=profit(x);ti+=parseFloat(x.a)||0;tp+=p;
@@ -60,16 +119,16 @@ function update(){
   document.getElementById('ti').textContent=fmt(ti);
   document.getElementById('tp').textContent=fmt(tp);
   document.getElementById('tf').textContent=fmt(ti+tp);
-  const mx=Math.max(0,...items.map(x=>Math.ceil(parseFloat(x.m)||0)));
-  let h='<div class="sr hd"><span>Month</span><span>Profit</span><span>Cumulative</span><span>Cash back</span></div>',c=0;
-  for(let k=1;k<=mx;k++){let mp=0,pb=0,en=[];items.forEach((x,j)=>{if(k===Math.ceil(parseFloat(x.m)||0)){pb+=parseFloat(x.a)||0;en.push(x.n||('Investment '+(j+1)));}if(k<=Math.ceil(parseFloat(x.m)||0))mp+=(parseFloat(x.a)||0)*(parseFloat(x.p)||0)/100/12;});c+=mp;h+='<div class="sr"><span>'+k+'</span><span>'+fmt(mp)+'</span><span>'+fmt(c)+'</span><span>'+fmt(mp+pb)+'</span></div>'+(en.length?'<div class="end">Ends: '+en.join(', ')+'</div>':'');}
-  document.getElementById('sched').innerHTML=mx?h:'<span style="color:#888">Enter months to see the schedule</span>';
+  sched();
   save();
 }
 function render(){
+  renderPlans();
   document.getElementById('list').innerHTML=items.map((x,i)=>`
   <div class="card">
-    <input class="name" placeholder="Bank name" value="${x.n}" oninput="set(${i},'n',this.value)">
+    <input class="name" placeholder="Bank name" value="${esc(x.n)}" oninput="set(${i},'n',this.value)">
+    <label>Start date</label>
+    <input class="dt" type="date" value="${x.d||''}" oninput="set(${i},'d',this.value)">
     <div class="grid">
       <div><label>Amount</label><input type="text" inputmode="decimal" value="${fmtIn(x.a)}" oninput="amt(${i},this)"></div>
       <div><label>Yearly %</label><input type="number" inputmode="decimal" value="${x.p}" oninput="set(${i},'p',this.value)"></div>
