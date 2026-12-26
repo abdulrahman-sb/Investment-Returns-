@@ -86,7 +86,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #60a5fa;outline-offset:2p
 .pb{width:min(320px,100%);min-height:52px;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font:600 16px 'IBM Plex Sans Arabic',sans-serif}
 .pb.p{background:#3b82f6;border-color:#3b82f6;color:#0f172a}
 .phone.raw{padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;max-width:none;max-height:none;width:auto;height:100%;overflow:visible}
-.shot{position:relative;direction:ltr;height:100%;aspect-ratio:1/2.02;max-width:100%;margin:0 auto;border-radius:28px;overflow:hidden;border:1px solid rgba(255,255,255,.18);box-shadow:0 20px 50px rgba(0,0,0,.5);background:#0f172a}
+.shot{position:relative;direction:ltr;height:100%;width:100%;border-radius:36px;overflow:hidden;border:5px solid #262e45;box-shadow:0 20px 50px rgba(0,0,0,.5);background:#0f172a}
 .cam{position:absolute;left:0;top:0;width:100%;transform-origin:0 0;transition:transform 1.6s cubic-bezier(.45,0,.2,1)}
 .cam img{display:block;width:100%;height:auto}
 .spot{position:absolute;border-radius:14px;border:2px solid #7dd3fc;box-shadow:0 0 0 2000px rgba(8,13,28,.62),0 0 18px rgba(96,165,250,.8);opacity:0;pointer-events:none;transition:left .9s cubic-bezier(.45,0,.2,1),top .9s cubic-bezier(.45,0,.2,1),width .9s cubic-bezier(.45,0,.2,1),height .9s cubic-bezier(.45,0,.2,1),opacity .5s}
@@ -126,7 +126,9 @@ const S=[
 ];
 let ks=0;
 function shot(src,alt){return "<div class='shot r' style='--d:.1s'><div class='cam' id='cam'><img src='"+src+"' alt='"+alt+"'><div class='spot' id='spot'></div></div></div>";}
-function cam(st){const sh=document.querySelector('.shot'),c=document.getElementById('cam'),sp=document.getElementById('spot');if(!sh||!c||!sp)return;const W=sh.clientWidth,H=sh.clientHeight,IW=c.offsetWidth,IH=IW*2.03,s=st.z||1;let tx=W/2-(st.cx/100)*IW*s,ty=H/2-(st.cy/100)*IH*s;tx=Math.min(0,Math.max(W-IW*s,tx));ty=Math.min(0,Math.max(H-IH*s,ty));c.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';if(st.r){sp.style.left=st.r[0]+'%';sp.style.top=st.r[1]+'%';sp.style.width=st.r[2]+'%';sp.style.height=st.r[3]+'%';sp.classList.add('on');}else{sp.classList.remove('on');}}
+function fit(){const st=document.getElementById('stage'),ph=document.getElementById('phone');if(!ph||!ph.classList.contains('raw'))return;const im=ph.querySelector('img');const r=(im&&im.naturalWidth)?im.naturalHeight/im.naturalWidth:2.03;const H=st.clientHeight,W=st.clientWidth;let h=H,w=h/r;if(w>W){w=W;h=w*r;}ph.style.width=Math.floor(w)+'px';ph.style.height=Math.floor(h)+'px';}
+window.addEventListener('resize',function(){fit();if(i>=0&&i<S.length&&S[i].k)cam(S[i].k[Math.max(0,ks-1)]);});
+function cam(st){const sh=document.querySelector('.shot'),c=document.getElementById('cam'),sp=document.getElementById('spot');if(!sh||!c||!sp)return;const W=sh.clientWidth,H=sh.clientHeight,IW=c.offsetWidth,IH=IW*(c.querySelector('img').naturalWidth?c.querySelector('img').naturalHeight/c.querySelector('img').naturalWidth:2.03),s=st.z||1;let tx=W/2-(st.cx/100)*IW*s,ty=H/2-(st.cy/100)*IH*s;tx=Math.min(0,Math.max(W-IW*s,tx));ty=Math.min(0,Math.max(H-IH*s,ty));c.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';if(st.r){sp.style.left=st.r[0]+'%';sp.style.top=st.r[1]+'%';sp.style.width=st.r[2]+'%';sp.style.height=st.r[3]+'%';sp.classList.add('on');}else{sp.classList.remove('on');}}
 S[3]={t:'نظرة عامة',n:'في تبويب النظرة العامة ترى إجمالي أرباحك المتوقعة. ثم المبلغ المستثمر والمبلغ النهائي. وهذا ما استلمته حتى اليوم. وتحت ذلك منحنى النمو، ونسبة ما استلمته، وموعد الدفعة القادمة.',d:15000,raw:1,h:shot('images/IMG_6627.jpeg','شاشة النظرة العامة'),k:[{at:0,z:1,cx:50,cy:50},{at:1000,z:2,cx:35,cy:30,r:[8,25.5,47,9]},{at:4000,z:1.7,cx:50,cy:41,r:[8.5,37.8,83,5.5]},{at:6800,z:1.7,cx:50,cy:48,r:[9,44.5,82,7.6]},{at:9200,z:1.7,cx:50,cy:59,r:[8.5,54.5,83,8.5]},{at:11800,z:1.9,cx:50,cy:65,r:[8.5,62.8,83,5]},{at:13700,z:1,cx:50,cy:50}]};
 S[4]={t:'جدول العوائد',n:'الجدول يعرض كل دفعة بتاريخها. الصفوف الخضراء بعلامة الصح استلمتها بالفعل. والدفعة القادمة تظهر مميزة بنقطة ذهبية. وفي العمود الأخير ترى مجموع أرباحك بعد كل دفعة. والنقطة الملونة تخبرك من أي بنك جاءت الدفعة.',d:16000,raw:1,h:shot('images/IMG_6625.jpeg','شاشة جدول العوائد'),k:[{at:0,z:1,cx:50,cy:50},{at:1000,z:1.7,cx:50,cy:30,r:[4,25.6,92,10]},{at:5000,z:1.9,cx:50,cy:37,r:[4,35.5,92,5.1]},{at:8200,z:1.4,cx:70,cy:55,r:[70,25.5,23,60]},{at:12000,z:1.4,cx:15,cy:55,r:[12.5,26,4,59]},{at:15000,z:1,cx:50,cy:50}]};
 S[6]={t:'السجل',n:'تبويب السجل يخبرك بكل ما ربحته منذ أول يوم. هذا المبلغ هو مجموع كل الدفعات التي استلمتها. وتحته عدد الدفعات، وما بقي لك. وفي الأسفل كل دفعة بتاريخها، والأحدث أولاً.',d:15000,raw:1,h:shot('images/IMG_6626.jpeg','شاشة السجل'),k:[{at:0,z:1,cx:50,cy:50},{at:1000,z:1.5,cx:50,cy:25,r:[4,16,92,17.4]},{at:4500,z:2.2,cx:32,cy:25,r:[8.5,22.5,44,5]},{at:7500,z:2,cx:40,cy:29,r:[8.5,28.2,62,3.2]},{at:10500,z:1.5,cx:50,cy:43,r:[4,35.2,92,15.6]},{at:14000,z:1,cx:50,cy:50}]};
@@ -173,9 +175,9 @@ function go(n){
   if(n>=S.length){finish();return;}
   i=n;el=0;done=false;
   const s=S[n];
-  $('phone').className='phone'+(s.raw?' raw':'');ks=0;
+  $('phone').className='phone'+(s.raw?' raw':'');$('phone').style.width='';$('phone').style.height='';ks=0;
   $('phone').innerHTML=s.raw?s.h:`<div class='sc ${s.c?'c':''}'>${s.h}</div>`;
-  if(s.k){requestAnimationFrame(function(){cam(s.k[0]);ks=1;});}
+  if(s.k){const im=$('phone').querySelector('img');if(im)im.onload=function(){fit();cam(S[i].k[Math.max(0,ks-1)]);};requestAnimationFrame(function(){fit();cam(s.k[0]);ks=1;});}
   $('ttl').textContent=s.t;$('narr').textContent=s.n;
   paint(0);counts($('phone'));speak(s.n);upd();
 }
