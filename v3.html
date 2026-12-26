@@ -132,7 +132,7 @@ function renamePlan(){const n=prompt('Plan name',plans[cur].name);if(n){plans[cu
 function delPlan(){if(plans.length<2){alert('You need at least one plan.');return;}if(!confirm('Delete '+plans[cur].name+'?'))return;plans.splice(cur,1);pick(Math.max(0,cur-1));}
 function renderPlans(){
   document.getElementById('plans').innerHTML=plans.map((p,i)=>'<button class="tab'+(i===cur?' on':'')+'" onclick="pick('+i+')">'+esc(p.name)+'</button>').join('')+'<button class="tab plus" onclick="newPlan()">+ New plan</button>';
-  document.getElementById('pact').innerHTML='<button onclick="renamePlan()">Rename</button><button onclick="copyPlan()">Copy plan</button><button onclick="view('cmp')">Compare</button><button onclick="delPlan()" style="color:#d9534f">Delete plan</button>';
+  document.getElementById('pact').innerHTML='<button onclick="renamePlan()">Rename</button><button onclick="copyPlan()">Copy plan</button><button onclick="cmpView()">Compare</button><button onclick="delPlan()" style="color:#d9534f">Delete plan</button>';
   document.getElementById('pn').textContent=plans[cur].name;
   document.getElementById('ttl').value=localStorage.getItem('title')||'Investment returns';
 }
@@ -141,6 +141,7 @@ function del(i){items.splice(i,1);if(!items.length)items.push(blank());render();
 function set(i,k,v){items[i][k]=v;update();}
 function fmtIn(v){if(v===''||v==null)return '';const s=String(v).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');return s.slice(0,2).join('.');}
 let ca=0,cb=1;
+function cmpView(){view('cmp');}
 function dl(d){const a=new Date();const n=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);return n<=0?'today':n===1?'tomorrow':'in '+n+' days';}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on');},2600);}
 function stats(p){const t=new Date();t.setHours(23,59,59,999);let inv=0,pr=0,w=0,rec=0,end=null,n=0;
@@ -334,6 +335,7 @@ body[data-v=hist] #hist{display:block}
 .earn b{display:block;font-size:18px;color:#34d399;margin-top:2px}
 .earn span:last-child{color:#93c5fd;font-size:13px}
 #bk,#cmp{display:none}
+body:not([data-v=home]) .ttl{display:none}
 body[data-v=inv] #bk,body[data-v=cmp] #cmp{display:block}
 body[data-v=cmp] :is(.hero,#list,.add,.sec,#sched,#hist){display:none}
 .bb{display:flex;gap:10px}
