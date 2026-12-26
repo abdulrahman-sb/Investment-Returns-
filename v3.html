@@ -140,23 +140,23 @@ function add(){items.push(blank());render();}
 function del(i){items.splice(i,1);if(!items.length)items.push(blank());render();}
 function set(i,k,v){items[i][k]=v;update();}
 function fmtIn(v){if(v===''||v==null)return '';const s=String(v).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');return s.slice(0,2).join('.');}
-let ca=0,cb=1;
-function cmpView(){view('cmp');}
+const MAXM=200,MAXP=1000;let ca=0,cb=1;
+let pv='home';function cmpView(){const c=document.body.dataset.v;if(c!=='cmp')pv=c;view('cmp');}
 function dl(d){const a=new Date();const n=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);return n<=0?'today':n===1?'tomorrow':'in '+n+' days';}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on');},2600);}
 function stats(p){const t=new Date();t.setHours(23,59,59,999);let inv=0,pr=0,w=0,rec=0,end=null,n=0;
   p.items.forEach(function(x){const a=parseFloat(x.a)||0,r=parseFloat(x.p)||0,mm=parseFloat(x.m)||0;if(!a)return;n++;inv+=a;pr+=a*r/100*mm/12;w+=a*r;
-    if(x.d&&mm>0){const c=Math.ceil(mm);for(let k=1;k<=c;k++){const dt=addM(x.d,k);if(dt<=t)rec+=a*r/100/12*Math.min(1,mm-(k-1));if(k===c&&(!end||dt>end))end=dt;}}});
+    if(x.d&&mm>0){const c=Math.min(MAXM,Math.ceil(mm));for(let k=1;k<=c;k++){const dt=addM(x.d,k);if(dt<=t)rec+=a*r/100/12*Math.min(1,mm-(k-1));if(k===c&&(!end||dt>end))end=dt;}}});
   return {n:n,inv:inv,pr:pr,fin:inv+pr,rate:inv?w/inv:0,rec:rec,end:end};}
 function cmpRow(l,a,b,f,g){const d=b-a;return '<div class="cr"><span>'+l+'</span><span>'+f(a)+'</span><span>'+f(b)+'</span><span class="'+(g&&d>0?'up':g&&d<0?'dn':'')+'">'+(d===0?'-':(d>0?'+':'&minus;')+f(Math.abs(d)))+'</span></div>';}
 function cmp(){
-  const el=document.getElementById('cmp');
-  if(plans.length<2){el.innerHTML='<div class="hh"><small>Compare plans</small><div class="hs" style="margin-top:8px">Create a second plan first, then compare the two here.</div></div>';return;}
+  const el=document.getElementById('cmp');const BK='<button class="bkb" onclick="view(pv)">&lsaquo; Back</button>';
+  if(plans.length<2){el.innerHTML=BK+'<div class="hh"><small>Compare plans</small><div class="hs" style="margin-top:8px">Create a second plan first, then compare the two here.</div></div>';return;}
   ca=Math.min(ca,plans.length-1);cb=Math.min(cb,plans.length-1);if(ca===cb)cb=(ca+1)%plans.length;
   const A=stats(plans[ca]),B=stats(plans[cb]),mx=Math.max(A.pr,B.pr)||1;
   const opt=function(s){return plans.map(function(p,i){return '<option value="'+i+'"'+(i===s?' selected':'')+'>'+esc(p.name)+'</option>';}).join('');};
   const pct=function(n){return n.toFixed(2)+'%';},cnt=function(n){return String(n);};
-  el.innerHTML='<div class="cs"><div><label for="sa">Plan 1</label><select id="sa" onchange="ca=+this.value;cmp()">'+opt(ca)+'</select></div><div><label for="sb">Plan 2</label><select id="sb" onchange="cb=+this.value;cmp()">'+opt(cb)+'</select></div></div>'
+  el.innerHTML=BK+'<div class="cs"><div><label for="sa">Plan 1</label><select id="sa" onchange="ca=+this.value;cmp()">'+opt(ca)+'</select></div><div><label for="sb">Plan 2</label><select id="sb" onchange="cb=+this.value;cmp()">'+opt(cb)+'</select></div></div>'
   +'<div class="ct"><div class="cr h"><span></span><span>'+esc(plans[ca].name)+'</span><span>'+esc(plans[cb].name)+'</span><span>Diff</span></div>'
   +cmpRow('Invested',A.inv,B.inv,fmt,0)+cmpRow('Total profit',A.pr,B.pr,fmt,1)+cmpRow('Final amount',A.fin,B.fin,fmt,1)+cmpRow('Avg yearly %',A.rate,B.rate,pct,1)+cmpRow('Investments',A.n,B.n,cnt,0)+cmpRow('Received so far',A.rec,B.rec,fmt,0)
   +'<div class="cr"><span>Last payout</span><span>'+(A.end?fmtD(A.end):'-')+'</span><span>'+(B.end?fmtD(B.end):'-')+'</span><span></span></div></div>'
@@ -187,7 +187,7 @@ function restore(inp){
   r.readAsText(f);inp.value='';
 }
 function norm(s){return String(s==null?'':s).replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632;}).replace(/[\u06F0-\u06F9]/g,function(d){return d.charCodeAt(0)-1776;}).replace(/[\u066B\u060C]/g,'.').replace(/[\u066C,]/g,'');}
-function num(i,k,el){items[i][k]=norm(el.value).replace(/[^0-9.]/g,'');update();}
+function num(i,k,el){let r=norm(el.value).replace(/[^0-9.]/g,'');const d=r.indexOf('.');if(d>=0)r=r.slice(0,d+1)+r.slice(d+1).replace(/\./g,'');const mx=k==='m'?MAXM:MAXP;if(r!==''&&parseFloat(r)>mx){r=String(mx);toast('Maximum is '+mx+(k==='m'?' months':'%'));}items[i][k]=r;if(el.value!==r)el.value=r;update();}
 function amt(i,el){let r=norm(el.value).replace(/[^0-9.]/g,'');const d=r.indexOf('.');if(d>=0)r=r.slice(0,d+1)+r.slice(d+1).replace(/\./g,'');items[i].a=r;el.value=fmtIn(r);update();}
 function profit(x){return (parseFloat(x.a)||0)*(parseFloat(x.p)||0)/100*(parseFloat(x.m)||0)/12;}
 function fmt(n){return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -221,7 +221,7 @@ function sched(){
     if(mm<=0)return;
     if(!x.d){skipped++;return;}
     const st=addM(x.d,0).getTime();if(minStart===null||st<minStart)minStart=st;
-    const n=Math.ceil(mm);
+    const n=Math.min(MAXM,Math.ceil(mm));
     for(let k=1;k<=n;k++){
       const dt=addM(x.d,k),key=dt.getTime();
       const e=ev[key]||(ev[key]={dt:dt,pf:0,en:[],cl:[]});
@@ -335,6 +335,9 @@ body[data-v=hist] #hist{display:block}
 .earn b{display:block;font-size:18px;color:#34d399;margin-top:2px}
 .earn span:last-child{color:#93c5fd;font-size:13px}
 #bk,#cmp{display:none}
+.bkb{display:inline-flex;align-items:center;min-height:44px;margin:0 0 8px;padding:0 4px;border:0;background:none;color:#93c5fd;font:600 16px 'IBM Plex Sans',sans-serif}
+.name{height:44px;line-height:1.3;padding:0 2px;caret-color:#60a5fa}
+.ttl{height:48px;line-height:1.3;padding:0}
 body:not([data-v=home]) .ttl{display:none}
 body[data-v=inv] #bk,body[data-v=cmp] #cmp{display:block}
 body[data-v=cmp] :is(.hero,#list,.add,.sec,#sched,#hist){display:none}
