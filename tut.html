@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang='ar' dir='rtl'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<meta name='apple-mobile-web-app-capable' content='yes'>
+<title>شرح التطبيق</title>
+<link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap'>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(90% 40% at 0 0,rgba(30,64,175,.55),transparent),radial-gradient(80% 35% at 100% 45%,rgba(5,150,105,.25),transparent),#0f172a;color:#fff;font-family:'IBM Plex Sans Arabic',-apple-system,sans-serif;overflow:hidden}
+.app{height:100dvh;display:flex;flex-direction:column;gap:6px;max-width:480px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:8px}
+.segs{flex:1;display:flex;gap:4px}
+.seg{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}
+.seg i{display:block;height:100%;width:0;background:linear-gradient(270deg,#34d399,#f3d98b)}
+.ib{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;border:0;border-radius:14px;background:rgba(255,255,255,.08);color:#cbd5e1;font:500 13px 'IBM Plex Sans Arabic',sans-serif;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.phone{width:100%;max-width:330px;height:100%;max-height:470px;border-radius:32px;border:1px solid rgba(255,255,255,.12);background:rgba(25,33,52,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 20px 50px rgba(0,0,0,.4);padding:18px;overflow:hidden}
+.sc{height:100%;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.sc.c{align-items:center;text-align:center}
+.cap{min-height:100px;text-align:center}
+.cap h2{font-size:21px;margin:0 0 6px}
+.cap p{font-size:15px;line-height:1.7;color:#cbd5e1;margin:0}
+.ctl{display:flex;gap:14px;justify-content:center;align-items:center}
+.cb{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;display:flex;align-items:center;justify-content:center}
+.cb.big{width:64px;height:64px;background:#3b82f6;border-color:#3b82f6;color:#0f172a}
+.paused .phone *{animation-play-state:paused!important}
+.r{animation:up .6s ease-out var(--d,0s) both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(96,165,250,0)}30%,70%{box-shadow:0 0 0 3px rgba(96,165,250,.8);border-color:#60a5fa}}
+@keyframes ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+@keyframes pop{from{transform:scale(0)}60%{transform:scale(1.5)}to{transform:scale(1)}}
+@keyframes gr{to{transform:scaleX(var(--w,1))}}
+@keyframes press{50%{transform:scale(.94);box-shadow:0 0 0 8px rgba(59,130,246,.3)}}
+@keyframes dr{to{stroke-dashoffset:0}}
+.dr{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1s ease-out .3s forwards}
+.hl{animation:up .6s ease-out var(--d) both,ring 1.4s ease-in-out calc(var(--d) + .6s) 1}
+.lbl{font-size:12px;color:#94a3b8}
+.big{font-size:28px;font-weight:700}
+.mut{font-size:14px;color:#94a3b8}
+.f{background:#101a34;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px}
+.f small{display:block;font-size:11px;color:#94a3b8;margin-bottom:2px}
+.f b{font-size:17px;font-weight:600}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.colors{display:flex;align-items:center;gap:8px;font-size:13px;color:#94a3b8}
+.colors i{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
+.eq{display:flex;align-items:center;gap:6px}
+.chip{flex:1;background:#101a34;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 4px;text-align:center}
+.chip b{display:block;font-size:17px}
+.chip small{font-size:11px;color:#94a3b8}
+.op{font-size:20px;color:#93c5fd}
+.res{background:linear-gradient(145deg,rgba(5,150,105,.3),rgba(5,150,105,.08));border:1px solid rgba(52,211,153,.4);border-radius:18px;padding:14px;text-align:center}
+.res small{display:block;color:#94a3b8;font-size:12px}
+.res b,.hh b{font-size:36px;color:#34d399;font-variant-numeric:tabular-nums}
+.huge b{font-size:44px;font-weight:700;color:#34d399;font-variant-numeric:tabular-nums}
+.ch{width:100%;height:auto}
+.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(270deg,#34d399,#f3d98b);transform-origin:right center;transform:scaleX(0);animation:gr 1.2s cubic-bezier(.2,.8,.2,1) var(--d,0s) forwards}
+.bar.b2 i{background:linear-gradient(270deg,#60a5fa,#34d399)}
+.row2{display:flex;justify-content:space-between;font-size:13px;color:#cbd5e1}
+.gold{color:#f3d98b}
+.pd{display:inline-block;position:relative;width:8px;height:8px;border-radius:50%;background:#f3d98b;margin-inline-end:8px}
+.pd::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:2px solid #f3d98b;animation:ping 2s ease-out infinite}
+.sr{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;font-size:14px;margin-bottom:6px;background:rgba(255,255,255,.05)}
+.sr.done{background:rgba(5,150,105,.22)}
+.sr.next{background:rgba(59,130,246,.22)}
+.gr{color:#34d399;font-weight:600;font-variant-numeric:tabular-nums}
+.ck{display:inline-block;color:#34d399;margin-inline-end:6px;animation:pop .5s both;animation-delay:calc(var(--d) + .5s)}
+.dt{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);font-size:13px;color:#cbd5e1}
+.tab.on{background:#3b82f6;border-color:#3b82f6;color:#0f172a;font-weight:600}
+.tab.dash{border-style:dashed;color:#93c5fd}
+.cl{display:flex;justify-content:space-between;font-size:14px;margin-top:6px}
+.cl b{color:#34d399}
+.hh{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px;text-align:center}
+.hh small{display:block;font-size:12px;color:#94a3b8}
+.btn{background:#3b82f6;color:#0f172a;font-weight:700;border-radius:14px;padding:14px;text-align:center;animation:up .6s ease-out var(--d) both,press .6s ease-in-out calc(var(--d) + 1.2s) 1}
+.t2{align-self:center;background:#fff;color:#0f172a;border-radius:14px;padding:10px 16px;font-weight:600;font-size:14px}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 28px;border-radius:16px;background:#3b82f6;color:#0f172a;font-weight:700;text-decoration:none}
+.intro{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(90% 40% at 0 0,rgba(30,64,175,.55),transparent),#0f172a}
+.intro.off{display:none}
+.pb{width:min(320px,100%);min-height:52px;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font:600 16px 'IBM Plex Sans Arabic',sans-serif}
+.pb.p{background:#3b82f6;border-color:#3b82f6;color:#0f172a}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.dr{stroke-dashoffset:0}.bar i{transform:scaleX(var(--w,1))}}
+</style>
+</head>
+<body>
+<div class='app' id='app'>
+<div class='top'><div class='segs' id='segs'></div><button class='ib' id='snd' onclick='snd()'>الصوت: لا</button><a class='ib' href='index.html'>تخطي</a></div>
+<div class='stage' id='stage'><div class='phone' id='phone'></div></div>
+<div class='cap' aria-live='polite'><h2 id='ttl'></h2><p id='narr'></p></div>
+<div class='ctl'>
+<button class='cb' onclick='go(i-1)' aria-label='السابق'><svg viewBox='0 0 24 24' width='24' height='24'><path d='M9 6l6 6-6 6' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/></svg></button>
+<button class='cb big' id='pp' onclick='toggle()' aria-label='تشغيل أو إيقاف مؤقت'></button>
+<button class='cb' onclick='go(i+1)' aria-label='التالي'><svg viewBox='0 0 24 24' width='24' height='24'><path d='M15 6l-6 6 6 6' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/></svg></button>
+</div>
+</div>
+<div class='intro' id='intro'>
+<svg viewBox='0 0 64 64' width='96' height='96'><circle cx='32' cy='32' r='30' fill='rgba(59,130,246,.18)' stroke='#3b82f6' stroke-width='2'/><path d='M14 44 L26 32 L34 40 L50 22' fill='none' stroke='#34d399' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/></svg>
+<div class='big'>شرح التطبيق</div>
+<div class='mut'>دقيقتان تكفيان لتتقن كل شيء</div>
+<button class='pb p' onclick='start(true)'>ابدأ مع الصوت</button>
+<button class='pb' onclick='start(false)'>ابدأ بدون صوت</button>
+</div>
+<script>
+const S=[
+{t:'مرحباً بك',n:'مرحباً بك في حاسبة العوائد. خلال دقيقتين ستتعلم كيف تتابع كل استثماراتك وأرباحك في مكان واحد.',d:7000,c:1,h:`<svg viewBox='0 0 64 64' width='104' height='104'><circle cx='32' cy='32' r='30' fill='rgba(59,130,246,.18)' stroke='#3b82f6' stroke-width='2'/><path class='dr' d='M14 44 L26 32 L34 40 L50 22' fill='none' stroke='#34d399' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' pathLength='1'/></svg><div class='big r' style='--d:.7s'>حاسبة العوائد</div><div class='mut r' style='--d:1.1s'>استثماراتك وأرباحك في مكان واحد</div>`},
+{t:'أضف استثماراً',n:'ابدأ من تبويب الاستثمارات، واضغط إضافة استثمار. اكتب اسم البنك، وتاريخ البدء، والمبلغ، والنسبة السنوية، وعدد الأشهر. ويمكنك اختيار لون خاص لكل بنك.',d:11000,h:`<div class='lbl r' style='--d:.1s'>استثمار جديد</div><div class='f hl' style='--d:.3s'><small>اسم البنك</small><b>بنك الأفق</b></div><div class='f hl' style='--d:1.3s'><small>تاريخ البدء</small><b>2 أكتوبر</b></div><div class='g2'><div class='f hl' style='--d:2.3s'><small>المبلغ</small><b>10,000</b></div><div class='f hl' style='--d:3.3s'><small>النسبة السنوية</small><b>5%</b></div></div><div class='f hl' style='--d:4.3s'><small>عدد الأشهر</small><b>6</b></div><div class='colors r' style='--d:5.3s'><i style='background:#2f80ed'></i><i style='background:#e5484d'></i><i style='background:#12a594'></i><i style='background:#f5a524'></i><span>لون لكل بنك</span></div>`},
+{t:'كيف يُحسب الربح؟',n:'النسبة دائماً سنوية. فإذا استثمرت عشرة آلاف بنسبة خمسة في المئة لمدة ستة أشهر، فربحك مئتان وخمسون، أي نصف الربح السنوي.',d:9000,h:`<div class='lbl r' style='--d:.1s'>طريقة الحساب</div><div class='eq'><div class='chip r' style='--d:.4s'><b>10,000</b><small>المبلغ</small></div><span class='op r' style='--d:.9s'>×</span><div class='chip r' style='--d:1.3s'><b>5%</b><small>سنوياً</small></div><span class='op r' style='--d:1.8s'>×</span><div class='chip r' style='--d:2.2s'><b><bdi>6/12</bdi></b><small>6 أشهر</small></div></div><div class='res r' style='--d:3.4s'><small>ربحك</small><b data-count='250' data-dec='2' data-delay='3500'>0.00</b></div><div class='mut r' style='--d:4.6s'>النسبة سنوية والربح يتناسب مع المدة</div>`},
+{t:'نظرة عامة',n:'في تبويب النظرة العامة ترى إجمالي أرباحك، ومنحنى النمو، ونسبة ما استلمته، وموعد الدفعة القادمة.',d:8000,h:`<div class='lbl r' style='--d:.1s'>إجمالي الربح</div><div class='huge r' style='--d:.2s'><b data-count='1250' data-dec='2' data-delay='400'>0.00</b></div><svg class='ch' viewBox='0 0 200 70'><defs><linearGradient id='ag' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#34d399' stop-opacity='.35'/><stop offset='1' stop-color='#34d399' stop-opacity='0'/></linearGradient></defs><path class='r' style='--d:1.6s' d='M0 62 L40 52 L80 40 L120 30 L160 16 L200 8 L200 70 L0 70Z' fill='url(#ag)'/><path class='dr' style='animation-delay:.6s;animation-duration:1.6s' d='M0 62 L40 52 L80 40 L120 30 L160 16 L200 8' fill='none' stroke='#34d399' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' pathLength='1'/><circle class='r' style='--d:2.2s' cx='120' cy='30' r='4' fill='#34d399'/></svg><div class='bar r' style='--d:2.4s'><i style='--w:.6;--d:2.5s'></i></div><div class='row2 r' style='--d:2.8s'><span>استلمت 60%</span><span class='gold'><i class='pd'></i>الدفعة القادمة بعد 9 أيام</span></div>`},
+{t:'جدول العوائد',n:'الجدول يعرض كل دفعة بتاريخها. الصفوف الخضراء استلمتها بالفعل، والدفعة القادمة تظهر مميزة مع عدد الأيام المتبقية.',d:9000,h:`<div class='lbl r' style='--d:.1s'>جدول العوائد</div><div><div class='sr done r' style='--d:.4s'><span><b class='ck'>&#10003;</b><i class='dt' style='background:#2f80ed'></i>2 نوفمبر</span><span class='gr'>+41.67</span></div><div class='sr done r' style='--d:1.2s'><span><b class='ck'>&#10003;</b><i class='dt' style='background:#2f80ed'></i>2 ديسمبر</span><span class='gr'>+41.67</span></div><div class='sr next r' style='--d:2s'><span><i class='pd'></i><i class='dt' style='background:#2f80ed'></i>2 يناير</span><span class='gr'>+41.67</span></div><div class='sr r' style='--d:2.8s'><span><i class='dt' style='background:#2f80ed'></i>2 فبراير</span><span class='gr'>+41.67</span></div><div class='sr r' style='--d:3.4s'><span><i class='dt' style='background:#2f80ed'></i>2 مارس</span><span class='gr'>+41.67</span></div></div><div class='mut r' style='--d:4.4s'>أخضر: مستلمة. أزرق: القادمة</div>`},
+{t:'الخطط والمقارنة',n:'أنشئ أكثر من خطة لتجرب سيناريوهات مختلفة، ثم قارن بينها لتعرف أيها يحقق ربحاً أكبر.',d:8000,h:`<div class='tabs r' style='--d:.1s'><span class='tab on'>الخطة أ</span><span class='tab'>الخطة ب</span><span class='tab dash'>+ خطة جديدة</span></div><div><div class='cl r' style='--d:.6s'><span>الخطة أ</span><b>1,250</b></div><div class='bar'><i style='--w:.62;--d:.9s'></i></div><div class='cl r' style='--d:1.8s'><span>الخطة ب</span><b>2,010</b></div><div class='bar b2'><i style='--w:1;--d:2.1s'></i></div></div><div class='mut r' style='--d:3.4s'>قارن الأرباح جنباً إلى جنب</div>`},
+{t:'السجل والنسخة الاحتياطية',n:'تبويب السجل يخبرك بكل ما ربحته حتى اليوم. ولا تنسَ حفظ نسخة احتياطية من بياناتك من وقت لآخر.',d:8000,h:`<div class='hh r' style='--d:.2s'><small>أرباح استلمتها حتى اليوم</small><b data-count='1250' data-dec='2' data-delay='500'>0.00</b></div><div class='btn' style='--d:2.2s'>حفظ نسخة احتياطية</div><div class='t2 r' style='--d:3.8s'>&#10003; تم حفظ النسخة</div>`},
+{t:'أنت جاهز',n:'هذا كل شيء. ابدأ الآن بإضافة أول استثمار لك.',d:5000,c:1,h:`<svg viewBox='0 0 64 64' width='96' height='96'><circle cx='32' cy='32' r='30' fill='rgba(52,211,153,.15)' stroke='#34d399' stroke-width='2'/><path class='dr' d='M19 33 L28 42 L45 24' fill='none' stroke='#34d399' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' pathLength='1'/></svg><div class='big r' style='--d:.8s'>أنت جاهز</div><div class='mut r' style='--d:1.1s'>ابدأ بإضافة أول استثمار</div><a class='cta r' style='--d:1.5s' href='index.html'>افتح التطبيق</a>`}
+];
+const $=function(x){return document.getElementById(x);};
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PLAY=`<svg viewBox='0 0 24 24' width='28' height='28'><path d='M8 5v14l11-7z' fill='currentColor'/></svg>`;
+const PAUSE=`<svg viewBox='0 0 24 24' width='28' height='28'><path d='M7 5h4v14H7zM13 5h4v14h-4z' fill='currentColor'/></svg>`;
+let i=-1,el=0,playing=false,voice=false,sd=true,done=false,last=performance.now();
+$('segs').innerHTML=S.map(function(){return `<div class='seg'><i></i></div>`;}).join('');
+function fm(n,d){return n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function paint(f){document.querySelectorAll('.seg i').forEach(function(e,j){e.style.width=(j<i?100:j===i?f*100:0)+'%';});}
+function counts(root){
+  root.querySelectorAll('[data-count]').forEach(function(e){
+    const to=parseFloat(e.dataset.count),dec=parseInt(e.dataset.dec||'0'),dl=parseInt(e.dataset.delay||'0');
+    if(RM){e.textContent=fm(to,dec);return;}
+    const t0=performance.now()+dl;
+    (function s(t){const k=Math.max(0,Math.min(1,(t-t0)/1200)),v=to*(1-Math.pow(1-k,3));e.textContent=fm(v,dec);if(k<1&&e.isConnected)requestAnimationFrame(s);})(performance.now());
+  });
+}
+function upd(){$('pp').innerHTML=playing?PAUSE:PLAY;$('stage').classList.toggle('paused',!playing);}
+function updSnd(){$('snd').textContent='الصوت: '+(voice?'نعم':'لا');}
+function speak(t){
+  sd=true;
+  if(!voice||!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  const vs=speechSynthesis.getVoices();
+  const v=vs.find(function(x){return x.lang&&x.lang.toLowerCase().indexOf('ar')===0;});
+  if(!v&&vs.length>0){voice=false;updSnd();return;}
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang='ar-SA';if(v)u.voice=v;u.rate=.95;
+  sd=false;u.onend=u.onerror=function(){sd=true;};
+  speechSynthesis.speak(u);
+}
+function finish(){playing=false;done=true;i=S.length;paint(0);upd();}
+function go(n){
+  if(n<0)n=0;
+  if(n>=S.length){finish();return;}
+  i=n;el=0;done=false;
+  const s=S[n];
+  $('phone').innerHTML=`<div class='sc ${s.c?'c':''}'>${s.h}</div>`;
+  $('ttl').textContent=s.t;$('narr').textContent=s.n;
+  paint(0);counts($('phone'));speak(s.n);upd();
+}
+function toggle(){
+  if(done){go(0);playing=true;}else{playing=!playing;}
+  if('speechSynthesis' in window&&voice&&!sd){if(playing)speechSynthesis.resume();else speechSynthesis.pause();}
+  upd();
+}
+function snd(){
+  voice=!voice;updSnd();
+  if(voice){if(i>=0&&i<S.length)speak(S[i].n);}
+  else{if('speechSynthesis' in window)speechSynthesis.cancel();sd=true;}
+}
+function start(v){
+  $('intro').classList.add('off');
+  voice=v;updSnd();playing=true;go(0);
+}
+function tick(t){
+  requestAnimationFrame(tick);
+  const dt=Math.min(100,t-last);last=t;
+  if(!playing||i<0||i>=S.length)return;
+  el+=dt;
+  const s=S[i];
+  paint(Math.min(1,el/s.d));
+  if(el>=s.d&&(sd||el>s.d+9000)){go(i+1);}
+}
+document.addEventListener('visibilitychange',function(){if(document.hidden&&playing)toggle();});
+upd();updSnd();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
